@@ -64,7 +64,8 @@ export const IA = [
 			['operate/validator-monitoring', 'Track validator performance', 'operate'],
 			['operate/backup-and-restore', 'Back up and restore', 'operate'],
 			['operate/move-to-new-machine', 'Move to a new machine', 'operate'],
-			['operate/switch-clients', 'Switch clients', 'operate'],
+			['operate/switch-to-prysm', 'Switch to Prysm', 'operate'],
+			['operate/switch-from-prysm', 'Switch from Prysm', 'operate'],
 		],
 	},
 	{

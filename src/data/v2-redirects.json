@@ -68,5 +68,6 @@
  "/developers/local-devnet/": "/developers/",
  "/setup/other-setups/": "/reference/apis/",
  "/setup/beacon-node-only/": "/reference/apis/",
- "/validators/several-beacon-nodes/": "/validators/connect-to-beacon-nodes/"
+ "/validators/several-beacon-nodes/": "/validators/connect-to-beacon-nodes/",
+ "/operate/switch-clients/": "/operate/switch-to-prysm/"
 }
