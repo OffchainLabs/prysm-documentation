@@ -63,7 +63,7 @@
     },
     {
       "source": "/(docs/advanced/switch-clients/?)",
-      "destination": "/docs/operate/switch-clients/",
+      "destination": "/docs/operate/switch-to-prysm/",
       "permanent": false
     },
     {
