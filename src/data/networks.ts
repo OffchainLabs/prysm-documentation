@@ -25,7 +25,8 @@ export interface Network {
 	stakerConsole?: string;
 	explorer: string;
 	canRunValidator: boolean;
-	forks: { name: string; epoch: number }[];
+	/** `minPrysmVersion`: first Prysm release that has this fork scheduled. Omit while no release has it. */
+	forks: { name: string; epoch: number; minPrysmVersion?: string }[];
 }
 
 export const NETWORKS: Network[] = [
@@ -71,6 +72,8 @@ export const NETWORKS: Network[] = [
 			{ name: 'Deneb', epoch: 0 },
 			{ name: 'Electra', epoch: 2048 },
 			{ name: 'Fulu', epoch: 50688 },
+			// From eth-clients/hoodi#35; no Prysm release schedules it yet.
+			{ name: 'Gloas', epoch: 143616 },
 		],
 	},
 	{
@@ -93,7 +96,7 @@ export const NETWORKS: Network[] = [
 			{ name: 'Deneb', epoch: 132608 },
 			{ name: 'Electra', epoch: 222464 },
 			{ name: 'Fulu', epoch: 272640 },
-			{ name: 'Gloas', epoch: 353024 },
+			{ name: 'Gloas', epoch: 353024, minPrysmVersion: 'v7.2.0' },
 		],
 	},
 ];

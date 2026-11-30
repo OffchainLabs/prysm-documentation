@@ -25,9 +25,26 @@ function formatDate(ms: number): string {
 	return new Date(ms).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
+// Time left until `ms`, e.g. "15d 03h 12m 05s".
+function formatCountdown(ms: number): string {
+	const total = Math.max(0, Math.floor(ms / 1000));
+	const pad = (n: number) => String(n).padStart(2, '0');
+	const d = Math.floor(total / 86400);
+	const h = Math.floor((total % 86400) / 3600);
+	const m = Math.floor((total % 3600) / 60);
+	return `${d}d ${pad(h)}h ${pad(m)}m ${pad(total % 60)}s`;
+}
+
 function GlamsterdamStatus() {
 	const [now, setNow] = React.useState(() => Date.now());
-	React.useEffect(() => setNow(Date.now()), []);
+	// The countdown is only shown after hydration, so the static HTML from the build doesn't show a stale value.
+	const [mounted, setMounted] = React.useState(false);
+	React.useEffect(() => {
+		setMounted(true);
+		setNow(Date.now());
+		const id = window.setInterval(() => setNow(Date.now()), 1000);
+		return () => window.clearInterval(id);
+	}, []);
 	return (
 		<div className="upgrade-table">
 			<table>
@@ -46,11 +63,31 @@ function GlamsterdamStatus() {
 								<th scope="row">{n.name}</th>
 								{!t ? (
 									<td className="upgrade-none">Not scheduled yet</td>
-								) : t <= now ? (
-									<td className="upgrade-live">Live since {formatDate(t)}</td>
 								) : (
-									<td className="upgrade-scheduled">
-										Scheduled for {formatDate(t)}, epoch {f?.epoch}
+									<td>
+										{t <= now ? (
+											<span className="upgrade-live">Live since {formatDate(t)}</span>
+										) : (
+											<span className="upgrade-scheduled">
+												Scheduled for {formatDate(t)}, epoch {f?.epoch}
+											</span>
+										)}
+										{mounted && t > now && (
+											<span className="upgrade-countdown" role="timer" aria-live="off">
+												In {formatCountdown(t - now)}
+											</span>
+										)}
+										<span className="upgrade-version">
+											{f?.minPrysmVersion ? (
+												<>
+													Needs Prysm{' '}
+													<Link to={`${LINKS.releases}/tag/${f.minPrysmVersion}`}>{f.minPrysmVersion}</Link> or
+													later
+												</>
+											) : (
+												'No Prysm release supports it yet'
+											)}
+										</span>
 									</td>
 								)}
 							</tr>

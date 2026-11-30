@@ -191,6 +191,20 @@
 		color: var(--site-color-white);
 	}
 
+.prysm-landing .upgrade-countdown {
+		display: block;
+		margin-top: 0.2rem;
+		color: var(--site-color-text-accent);
+		font-variant-numeric: tabular-nums;
+	}
+
+.prysm-landing .upgrade-version {
+		display: block;
+		margin-top: 0.2rem;
+		font-size: 0.8rem;
+		color: var(--site-color-gray-3);
+	}
+
 .prysm-landing .upgrade-live {
 		color: var(--site-color-gray-2);
 	}
