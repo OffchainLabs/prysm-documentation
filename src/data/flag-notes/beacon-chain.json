@@ -1029,6 +1029,9 @@
 			"contract-deployment-block"
 		]
 	},
+	"disable-gossip-block-hash-check": {
+		"explain": "By default, Prysm recomputes the execution block hash of every payload it receives over gossip, from the payload's fields and transactions, before passing it on. Before Gloas, this applies to the payload inside each block; from Gloas on, to each execution payload envelope. A payload whose hash doesn't match is rejected and the peer that sent it is penalized. This flag turns the check off and leaves it to your execution client. Use it only if the check causes problems: the `execution_block_hash_computation_microseconds` and `execution_block_hash_mismatch_total` metrics show its cost and how often it fails."
+	},
 	"save-full-execution-payloads": {
 		"explain": "By default Prysm stores blocks blinded (with only the execution payload header) and fetches payloads from the execution client when it needs them, which saves a lot of disk. This flag stores full payloads instead. It only works on a database created with the flag: an existing blinded database makes the node refuse to start, so resync from scratch (for example with checkpoint sync) if you need it.",
 		"caution": "Once a database stores blinded blocks it can't be switched to full payloads; the node exits with an error until you remove the flag or resync.",
