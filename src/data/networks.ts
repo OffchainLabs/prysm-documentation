@@ -72,8 +72,8 @@ export const NETWORKS: Network[] = [
 			{ name: 'Deneb', epoch: 0 },
 			{ name: 'Electra', epoch: 2048 },
 			{ name: 'Fulu', epoch: 50688 },
-			// From eth-clients/hoodi#35; no Prysm release schedules it yet.
-			{ name: 'Gloas', epoch: 143616 },
+			// From eth-clients/hoodi#35.
+			{ name: 'Gloas', epoch: 143616, minPrysmVersion: 'v7.3.3' },
 		],
 	},
 	{
