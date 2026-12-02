@@ -1,0 +1,46 @@
+/* Tiles for the time left until a fork, used on the landing and Networks pages. */
+.countdown {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.3rem;
+}
+
+.countdown-unit {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 2.9rem;
+	padding: 0.35rem 0.4rem 0.3rem;
+	border: 1px solid color-mix(in srgb, var(--site-color-accent) 45%, transparent);
+	border-radius: 0.5rem;
+	background:
+		linear-gradient(180deg, color-mix(in srgb, var(--site-color-accent) 22%, transparent), color-mix(in srgb, var(--site-color-accent) 6%, transparent));
+	box-shadow: inset 0 1px 0 color-mix(in srgb, white 8%, transparent);
+}
+
+.countdown-value {
+	font-family: var(--site-font-mono);
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+	color: var(--site-color-white);
+}
+
+.countdown-label {
+	margin-top: 0.15rem;
+	font-size: 0.62rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--site-color-text-accent);
+}
+
+.countdown-sep {
+	align-self: center;
+	margin-top: -0.9rem;
+	font-family: var(--site-font-mono);
+	font-size: 1.1rem;
+	font-weight: 700;
+	color: color-mix(in srgb, var(--site-color-text-accent) 60%, transparent);
+}

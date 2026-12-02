@@ -5,6 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import { NETWORKS, SECONDS_PER_SLOT, SLOTS_PER_EPOCH, epochTime, type Network } from '@site/src/data/networks';
+import Countdown from '@site/src/components/Countdown';
 import './NetworkTable.css';
 
 const fmt = new Intl.NumberFormat('en-US');
@@ -13,13 +14,6 @@ const fmtDate = (t: number) =>
 const fmtTime = (t: number) =>
 	new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC' });
 const fmtDateTime = (t: number) => `${fmtDate(t)}, ${fmtTime(t)} UTC`;
-
-const countdown = (s: number) => {
-	const d = Math.floor(s / 86400);
-	const h = Math.floor((s % 86400) / 3600);
-	const m = Math.floor((s % 3600) / 60);
-	return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m ${Math.floor(s % 60)}s`;
-};
 
 /** Seconds since the epoch, ticking once a second; null until mounted so SSR and hydration agree. */
 function useNow() {
@@ -35,7 +29,7 @@ function useNow() {
 
 function Card({ n, now }: { n: Network; now: number | null }) {
 	const forks = n.forks.map((f) => ({ ...f, time: epochTime(n, f.epoch) }));
-	let live: { slot: string; epoch: string; fork: string; next: string } | null = null;
+	let live: { slot: string; epoch: string; fork: string; next?: { name: string; epoch: number; left: number } } | null = null;
 	if (now !== null) {
 		const slot = Math.max(0, Math.floor((now - n.genesisTime) / SECONDS_PER_SLOT));
 		const epoch = Math.floor(slot / SLOTS_PER_EPOCH);
@@ -45,7 +39,7 @@ function Card({ n, now }: { n: Network; now: number | null }) {
 			slot: fmt.format(slot),
 			epoch: fmt.format(epoch),
 			fork: active?.name ?? '–',
-			next: next ? `${next.name} activates at epoch ${fmt.format(next.epoch)}, in ${countdown(next.time - now)}.` : '',
+			next: next && { name: next.name, epoch: next.epoch, left: next.time - now },
 		};
 	}
 
@@ -70,9 +64,14 @@ function Card({ n, now }: { n: Network; now: number | null }) {
 					<dd>{live?.fork ?? '–'}</dd>
 				</div>
 			</dl>
-			<p className="nt-next" hidden={!live?.next}>
-				{live?.next}
-			</p>
+			{live?.next && (
+				<div className="nt-next">
+					<p>
+						{live.next.name} activates at epoch {fmt.format(live.next.epoch)}, in
+					</p>
+					<Countdown ms={live.next.left * 1000} />
+				</div>
+			)}
 			<dl className="nt-facts">
 				<div>
 					<dt>Chain ID</dt>

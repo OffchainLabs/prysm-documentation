@@ -5,6 +5,7 @@ import { useHistory } from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { LINKS } from '@site/src/data/site';
 import { NETWORKS, SECONDS_PER_SLOT, SLOTS_PER_EPOCH } from '@site/src/data/networks';
+import Countdown from '@site/src/components/Countdown';
 import './Landing.css';
 
 const refLinks = [
@@ -23,16 +24,6 @@ function forkTime(genesisTime: number, epoch: number): number {
 
 function formatDate(ms: number): string {
 	return new Date(ms).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-}
-
-// Time left until `ms`, e.g. "15d 03h 12m 05s".
-function formatCountdown(ms: number): string {
-	const total = Math.max(0, Math.floor(ms / 1000));
-	const pad = (n: number) => String(n).padStart(2, '0');
-	const d = Math.floor(total / 86400);
-	const h = Math.floor((total % 86400) / 3600);
-	const m = Math.floor((total % 3600) / 60);
-	return `${d}d ${pad(h)}h ${pad(m)}m ${pad(total % 60)}s`;
 }
 
 function GlamsterdamStatus() {
@@ -66,16 +57,14 @@ function GlamsterdamStatus() {
 								) : (
 									<td>
 										{t <= now ? (
-											<span className="upgrade-live">Live since {formatDate(t)}</span>
+											<span className="upgrade-live">Live since {formatDate(t)}, epoch {f?.epoch}</span>
 										) : (
 											<span className="upgrade-scheduled">
 												Scheduled for {formatDate(t)}, epoch {f?.epoch}
 											</span>
 										)}
 										{mounted && t > now && (
-											<span className="upgrade-countdown" role="timer" aria-live="off">
-												In {formatCountdown(t - now)}
-											</span>
+											<Countdown ms={t - now} />
 										)}
 										<span className="upgrade-version">
 											{f?.minPrysmVersion ? (
@@ -140,18 +129,13 @@ export default function Landing() {
 						<Link to="/validators/builders/">Use builders after Gloas (ePBS) →</Link>
 					</div>
 				</div>
-			</section>
-
-			<section className="band split" aria-labelledby="upgrades-title">
-				<div>
-					<h2 id="upgrades-title">Glamsterdam on each network</h2>
-					<p>
-						Glamsterdam is the Gloas fork on the consensus layer and Amsterdam on the execution layer. When it's scheduled
-						on a network, its date shows here. Every fork of every network is on the{' '}
-						<Link to="/reference/networks/">Networks</Link> page.
+				<div className="upgrade-status">
+					<GlamsterdamStatus />
+					<p className="upgrade-caption">
+						Glamsterdam is the Gloas fork on the consensus layer and Amsterdam on the execution layer. Every fork of every
+						network is on the <Link to="/reference/networks/">Networks</Link> page.
 					</p>
 				</div>
-				<GlamsterdamStatus />
 			</section>
 
 			<section className="band split" aria-labelledby="ref-title">
