@@ -27,6 +27,7 @@ Once submitted, you can’t cancel an exit, and an exited validator can never va
 - Check that the validator has a withdrawal address (credentials starting with `0x01` or `0x02`). With `0x00` credentials, the balance stays locked until you add one. See [Convert a `0x00` validator to `0x01`](/validators/add-withdrawal-address/).
 - The validator must have been active for at least 256 epochs (about 27 hours).
 - To exit with the signing key: a **synced Prysm beacon node** (gRPC on `127.0.0.1:4000` by default) and the validator's wallet.
+- To exit with `prysmctl`: download it from the [release assets](https://github.com/OffchainLabs/prysm/releases), as in the **Binaries** method of [Install Prysm](/install/#install).
 
 ## Submit a voluntary exit
 
@@ -39,7 +40,7 @@ Once submitted, you can’t cancel an exit, and an exited validator can never va
    <When os="unix" tool="prysmctl">
 
    ```bash
-   ./prysm.sh prysmctl validator exit \
+   prysmctl validator exit \
      --wallet-dir=<WALLET_DIR> \
      --wallet-password-file=<WALLET_PASSWORD_FILE> \
      --beacon-rpc-provider=<BEACON_NODE_GRPC_ADDRESS> \
@@ -50,7 +51,7 @@ Once submitted, you can’t cancel an exit, and an exited validator can never va
    <When os="win" tool="prysmctl">
 
    ```powershell
-   .\prysm.bat prysmctl validator exit `
+   prysmctl validator exit `
      --wallet-dir=<WALLET_DIR> `
      --wallet-password-file=<WALLET_PASSWORD_FILE> `
      --beacon-rpc-provider=<BEACON_NODE_GRPC_ADDRESS> `
@@ -142,7 +143,7 @@ You can sign an exit now and keep it, without sending it to the network. The val
    <When os="unix" tool="prysmctl">
 
    ```bash
-   ./prysm.sh prysmctl validator exit \
+   prysmctl validator exit \
      --wallet-dir=<WALLET_DIR> \
      --wallet-password-file=<WALLET_PASSWORD_FILE> \
      --beacon-rpc-provider=<BEACON_NODE_GRPC_ADDRESS> \
@@ -154,7 +155,7 @@ You can sign an exit now and keep it, without sending it to the network. The val
    <When os="win" tool="prysmctl">
 
    ```powershell
-   .\prysm.bat prysmctl validator exit `
+   prysmctl validator exit `
      --wallet-dir=<WALLET_DIR> `
      --wallet-password-file=<WALLET_PASSWORD_FILE> `
      --beacon-rpc-provider=<BEACON_NODE_GRPC_ADDRESS> `

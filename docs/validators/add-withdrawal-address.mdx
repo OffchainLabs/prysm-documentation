@@ -94,10 +94,12 @@ Use an address you control, never an exchange address, and compare every charact
 
 4. **Submit it with prysmctl** to a synced beacon node (any client's REST API):
 
+   If you don't have `prysmctl`, download it from the [release assets](https://github.com/OffchainLabs/prysm/releases), as in the **Binaries** method of [Install Prysm](/install/#install).
+
    <When os="unix">
 
    ```bash
-   ./prysm.sh prysmctl validator withdraw \
+   prysmctl validator withdraw \
      --beacon-node-host=http://127.0.0.1:3500 \
      --path=<PATH_TO>/bls_to_execution_changes \
      --accept-terms-of-use \
@@ -108,7 +110,7 @@ Use an address you control, never an exchange address, and compare every charact
    <When os="win">
 
    ```powershell
-   .\prysm.bat prysmctl validator withdraw `
+   prysmctl validator withdraw `
      --beacon-node-host=http://127.0.0.1:3500 `
      --path=<PATH_TO>\bls_to_execution_changes `
      --accept-terms-of-use `
