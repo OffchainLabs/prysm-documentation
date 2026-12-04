@@ -101,8 +101,8 @@ const GROUPS: { key: ChipKey; legend: string; options: { value: string; label: s
 		key: 'tool',
 		legend: 'Command',
 		options: [
-			{ value: 'prysmctl', label: 'prysmctl' },
 			{ value: 'validator', label: 'validator' },
+			{ value: 'prysmctl', label: 'prysmctl' },
 		],
 	},
 	{
@@ -127,7 +127,7 @@ const GROUPS: { key: ChipKey; legend: string; options: { value: string; label: s
 const DEFAULT_GROUPS = 'os net el conn';
 
 // Same defaults as the Quickstart.
-const DEFAULTS: Setup = { os: 'unix', devos: 'linux', svc: 'systemd', net: 'mainnet', el: 'besu', conn: 'jwt', api: 'grpc', tool: 'prysmctl', role: 'node', sync: 'checkpoint', mev: '', fee: '' };
+const DEFAULTS: Setup = { os: 'unix', devos: 'linux', svc: 'systemd', net: 'mainnet', el: 'besu', conn: 'jwt', api: 'grpc', tool: 'validator', role: 'node', sync: 'checkpoint', mev: '', fee: '' };
 
 /** IPC is only documented for Geth, as in the Quickstart. */
 const ipcAllowed = (el: string) => el === 'geth';

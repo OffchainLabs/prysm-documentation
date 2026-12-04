@@ -191,6 +191,17 @@
 		color: var(--site-color-white);
 	}
 
+.prysm-landing .upgrade-table .countdown {
+		margin-block: 0.55rem 0.35rem;
+	}
+
+.prysm-landing .upgrade-version {
+		display: block;
+		margin-top: 0.2rem;
+		font-size: 0.8rem;
+		color: var(--site-color-gray-3);
+	}
+
 .prysm-landing .upgrade-live {
 		color: var(--site-color-gray-2);
 	}
@@ -201,6 +212,27 @@
 	}
 
 .prysm-landing .upgrade-none {
+		color: var(--site-color-gray-3);
+	}
+
+.prysm-landing .glamsterdam {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 2rem 2.5rem;
+		align-items: center;
+	}
+
+@media (max-width: 64rem) {
+.prysm-landing .glamsterdam {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+	}
+
+.prysm-landing .glamsterdam .upgrade-caption {
+		margin-top: 0.75rem;
+		max-width: 28rem;
+		font-size: 0.85rem;
 		color: var(--site-color-gray-3);
 	}
 

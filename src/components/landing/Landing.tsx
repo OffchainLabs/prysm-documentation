@@ -5,6 +5,7 @@ import { useHistory } from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { LINKS } from '@site/src/data/site';
 import { NETWORKS, SECONDS_PER_SLOT, SLOTS_PER_EPOCH } from '@site/src/data/networks';
+import Countdown from '@site/src/components/Countdown';
 import './Landing.css';
 
 const refLinks = [
@@ -27,7 +28,14 @@ function formatDate(ms: number): string {
 
 function GlamsterdamStatus() {
 	const [now, setNow] = React.useState(() => Date.now());
-	React.useEffect(() => setNow(Date.now()), []);
+	// The countdown is only shown after hydration, so the static HTML from the build doesn't show a stale value.
+	const [mounted, setMounted] = React.useState(false);
+	React.useEffect(() => {
+		setMounted(true);
+		setNow(Date.now());
+		const id = window.setInterval(() => setNow(Date.now()), 1000);
+		return () => window.clearInterval(id);
+	}, []);
 	return (
 		<div className="upgrade-table">
 			<table>
@@ -46,11 +54,29 @@ function GlamsterdamStatus() {
 								<th scope="row">{n.name}</th>
 								{!t ? (
 									<td className="upgrade-none">Not scheduled yet</td>
-								) : t <= now ? (
-									<td className="upgrade-live">Live since {formatDate(t)}</td>
 								) : (
-									<td className="upgrade-scheduled">
-										Scheduled for {formatDate(t)}, epoch {f?.epoch}
+									<td>
+										{t <= now ? (
+											<span className="upgrade-live">Live since {formatDate(t)}, epoch {f?.epoch}</span>
+										) : (
+											<span className="upgrade-scheduled">
+												Scheduled for {formatDate(t)}, epoch {f?.epoch}
+											</span>
+										)}
+										{mounted && t > now && (
+											<Countdown ms={t - now} />
+										)}
+										<span className="upgrade-version">
+											{f?.minPrysmVersion ? (
+												<>
+													Needs Prysm{' '}
+													<Link to={`${LINKS.releases}/tag/${f.minPrysmVersion}`}>{f.minPrysmVersion}</Link> or
+													later
+												</>
+											) : (
+												'No Prysm release supports it yet'
+											)}
+										</span>
 									</td>
 								)}
 							</tr>
@@ -103,18 +129,13 @@ export default function Landing() {
 						<Link to="/validators/builders/">Use builders after Gloas (ePBS) →</Link>
 					</div>
 				</div>
-			</section>
-
-			<section className="band split" aria-labelledby="upgrades-title">
-				<div>
-					<h2 id="upgrades-title">Glamsterdam on each network</h2>
-					<p>
-						Glamsterdam is the Gloas fork on the consensus layer and Amsterdam on the execution layer. When it's scheduled
-						on a network, its date shows here. Every fork of every network is on the{' '}
-						<Link to="/reference/networks/">Networks</Link> page.
+				<div className="upgrade-status">
+					<GlamsterdamStatus />
+					<p className="upgrade-caption">
+						Glamsterdam is the Gloas fork on the consensus layer and Amsterdam on the execution layer. Every fork of every
+						network is on the <Link to="/reference/networks/">Networks</Link> page.
 					</p>
 				</div>
-				<GlamsterdamStatus />
 			</section>
 
 			<section className="band split" aria-labelledby="ref-title">

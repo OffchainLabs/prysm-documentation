@@ -53,7 +53,7 @@
  "/backup-and-migration/backup-and-restore": "/operate/backup-and-restore/",
  "/backup-and-migration/migrating-keys": "/operate/move-to-new-machine/",
  "/backup-and-migration/slashing-protection": "/validators/slashing-protection-history/",
- "/backup-and-migration/switch-clients": "/operate/switch-clients/",
+ "/backup-and-migration/switch-clients": "/operate/switch-to-prysm/",
  "/troubleshooting/issues-errors": "/resources/help/",
  "/troubleshooting/troubleshooting": "/resources/help/",
  "/faq": "/resources/help/",

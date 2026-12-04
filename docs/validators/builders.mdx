@@ -10,7 +10,7 @@ import Flag from '@site/src/components/Flag';
 The Gloas fork brings proposer-builder separation into the protocol (ePBS). Your beacon node then gets bids from builders itself: no MEV-Boost needed. It compares them with the block your own execution client builds, and proposes the best one. You list the builders, usually relays, in your validator client's proposer settings.
 
 :::note[When this applies]
-Gloas has been live on Sepolia since October 6, 2026. On Hoodi and mainnet, it isn't scheduled yet, and these settings take effect once the fork happens there. You can add them now: before the fork, Prysm keeps using MEV-Boost as described in [Use MEV-Boost](/validators/mev-boost/).
+Gloas has been live on Sepolia since October 6, 2026 (epoch 353024). On Hoodi, it's scheduled for December 15, 2026 (epoch 143616). On mainnet, it isn't scheduled yet. These settings take effect once the fork happens on your network. You can add them now: before the fork, Prysm keeps using MEV-Boost as described in [Use MEV-Boost](/validators/mev-boost/).
 :::
 
 <SetupPicker groups="os net" nets="mainnet hoodi" />
@@ -167,7 +167,7 @@ With <Flag name="builder-urls" bin="validator" />, append it to the URL instead:
 
 ## Gas limit
 
-Each network's config can schedule its gas limit from Gloas on, such as 200M gas on Sepolia, and your validators follow it. To use another value, set `gas_limit` in `default_config` or under a key, or use <Flag name="suggested-gas-limit" bin="validator" />. It's no longer under `builder`. The flag wins over the file: it replaces `gas_limit` in `default_config` and under every key.
+Each network's config can schedule its gas limit from Gloas on, such as 200M gas on Sepolia and Hoodi, and your validators follow it. To use another value, set `gas_limit` in `default_config` or under a key, or use <Flag name="suggested-gas-limit" bin="validator" />. It's no longer under `builder`. The flag wins over the file: it replaces `gas_limit` in `default_config` and under every key.
 
 ## Beacon node settings
 

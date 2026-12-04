@@ -61,16 +61,18 @@
 	color: var(--site-color-white);
 }
 .nt .nt-next {
-	margin: 0.6rem 0 0;
-	font-size: 0.88rem;
-	padding: 0.4rem 0.7rem;
-	border-radius: 0.5rem;
+	display: inline-flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	margin: 0.75rem 0 0;
+	padding: 0.65rem 0.8rem 0.75rem;
+	border-radius: 0.6rem;
 	background: color-mix(in srgb, var(--prysm-violet) 16%, transparent);
-	color: var(--site-color-white);
-	display: inline-block;
 }
-.nt .nt-next[hidden] {
-	display: none;
+.nt .nt-next p {
+	margin: 0;
+	font-size: 0.88rem;
+	color: var(--site-color-white);
 }
 .nt .nt-facts {
 	display: grid;
