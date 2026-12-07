@@ -25,7 +25,7 @@ export interface Network {
 	stakerConsole?: string;
 	explorer: string;
 	canRunValidator: boolean;
-	/** `minPrysmVersion`: first Prysm release that has this fork scheduled. Omit while no release has it. */
+	/** `minPrysmVersion`: first Prysm release that runs this fork correctly (scheduled, with the final spec). Omit while no release does. */
 	forks: { name: string; epoch: number; minPrysmVersion?: string }[];
 }
 
@@ -72,8 +72,8 @@ export const NETWORKS: Network[] = [
 			{ name: 'Deneb', epoch: 0 },
 			{ name: 'Electra', epoch: 2048 },
 			{ name: 'Fulu', epoch: 50688 },
-			// From eth-clients/hoodi#35.
-			{ name: 'Gloas', epoch: 143616, minPrysmVersion: 'v7.3.3' },
+			// From eth-clients/hoodi#35. v7.3.3 scheduled it with the earlier upgrade logic; v7.4.0 applies the updated spec.
+			{ name: 'Gloas', epoch: 143616, minPrysmVersion: 'v7.4.0' },
 		],
 	},
 	{
