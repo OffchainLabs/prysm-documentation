@@ -593,7 +593,7 @@
 		]
 	},
 	"web": {
-		"explain": "Serves the Prysm web UI from the validator HTTP server (implies the API from `--rpc`). At startup the validator logs an `/initialize?token=...` link to open in a browser.",
+		"explain": "Serves the Prysm web UI from the validator HTTP server (implies the API from `--rpc`). At startup the validator prints an `/initialize?token=...` link to open in a browser. It goes to the console only, not to the log file.",
 		"related": [
 			"rpc",
 			"http-port",

@@ -398,7 +398,7 @@ Removing a key doesn't exit the validator. It stays active and loses balance unt
 
 The fee recipient, gas limit, and graffiti endpoints work the same way: `POST` sets the value for one key, `GET` reads it and, `DELETE` resets it, so the key uses the default again.
 
-Set the fee recipient:
+Set the fee recipient. Prysm refuses the zero address with `400`:
 
 <When os="unix">
 
