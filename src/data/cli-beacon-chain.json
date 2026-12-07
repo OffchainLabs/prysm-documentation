@@ -921,6 +921,13 @@
           "takesValue": false
         },
         {
+          "name": "disable-gossip-block-hash-check",
+          "usage": "Disables locally computing and checking the execution block hash of payloads received over gossip.",
+          "default": "false",
+          "type": "Bool",
+          "takesValue": false
+        },
+        {
           "name": "save-full-execution-payloads",
           "usage": "Saves beacon blocks with full execution payloads instead of execution payload headers in the database.",
           "default": "false",
