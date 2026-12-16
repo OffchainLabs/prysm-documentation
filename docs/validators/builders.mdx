@@ -1,180 +1,203 @@
 ---
 title: "Use builders after Gloas (ePBS)"
-description: "From the Gloas fork on, Prysm gets bids from builders itself: list them in version 2 proposer settings, choose how much trusted payment to count, and check which bid won."
+description: "From the Gloas fork on, a builder can pay you trustlessly, with no setup, or with a trusted payment from relays you list. Choose one, or build every block yourself."
 ---
 
-import { Steps, Tabs, TabItem } from '@site/src/components/ui';
-import { SetupPicker, When } from '@site/src/components/SetupPicker';
+import { Tabs, TabItem } from '@site/src/components/ui';
 import Flag from '@site/src/components/Flag';
 
-The Gloas fork brings proposer-builder separation into the protocol (ePBS). Your beacon node then gets bids from builders itself: no MEV-Boost needed. It compares them with the block your own execution client builds, and proposes the best one. You list the builders, usually relays, in your validator client's proposer settings.
+The Gloas fork brings proposer-builder separation into the protocol (ePBS). Your beacon node gets bids from builders itself (no middleware like MEV-Boost needed), compares them with the block your own execution client builds, and proposes the one worth the most.
 
-:::note[When this applies]
-Gloas has been live on Sepolia since October 6, 2026 (epoch 353024). On Hoodi, it's scheduled for December 15, 2026 (epoch 143616). On mainnet, it isn't scheduled yet. These settings take effect once the fork happens on your network. You can add them now: before the fork, Prysm keeps using MEV-Boost as described in [Use MEV-Boost](/validators/mev-boost/).
+:::note[MEV-Boost flags before the fork]
+On mainnet, keep using <Flag name="http-mev-relay" /> on the beacon node and <Flag name="enable-builder" bin="validator" /> on the validator client until the Gloas fork: MEV-Boost still needs them. After the fork, both flags have no effect, and you can remove them.
 :::
 
-<SetupPicker groups="os net" nets="mainnet hoodi" />
+## New concepts
 
-## What changes
+Before Gloas, every payment was trusted: with MEV-Boost, the builder paid you inside the block, so you were paid only if the relay and the builder delivered it. From Gloas on, bids reach your beacon node in two ways.
 
-| | Before Gloas (MEV-Boost) | From Gloas on |
-| --- | --- | --- |
-| Who asks for bids | MEV-Boost | Your beacon node |
-| Where bids come from | Relays, through MEV-Boost | Builders gossiping bids on the peer-to-peer network, always. Plus the builders and relays you list. |
-| How you're paid | Inside the block, only if the builder delivers it | A **trustless payment** (`value`), owed even if the builder never delivers, plus a **trusted payment** (`execution_payment`) inside the block. Either can be zero. |
-| Where settings live | Validator client, beacon node and MEV-Boost | Validator client, per key |
-| If no bid beats your block | Your own block | Your own block |
+### Trustless bids and payments, via P2P
 
-From the fork on, <Flag name="http-mev-relay" /> on the beacon node and <Flag name="enable-builder" bin="validator" /> on the validator client have no effect.
+Builders broadcast bids on the peer-to-peer network, and your beacon node receives them with no setup. Such a bid pays only a **trustless payment** (the bid's `value`). It comes from funds the builder has locked in the beacon chain, so you're paid even if the builder never delivers the block. The network drops any gossiped bid that also promises a trusted payment.
 
-## Before you begin
+### Trusted bids and payments, via HTTP and the Builder API
 
-- A [fee recipient](/validators/fee-recipient/).
-- The URLs of the relays you want to use, copied exactly from each relay's own list. They look like `https://0x<RELAY_PUBKEY>@<RELAY_HOST>`.
+Your beacon node can also ask relays or builders you list for bids, over HTTP, using the Builder API. These bids can add a **trusted payment** (the bid's `execution_payment`), paid inside the block, as it was with MEV-Boost before Gloas: you get it only if the builder delivers. They can also include a trustless payment.
 
-## List your builders
+### How bids are compared
 
-<Steps>
+Your beacon node values a bid at:
 
-1. **Write a version 2 proposer settings file.** `"version": 2` and the `builder` section with a `builders` list are what's new:
+```text
+value + min(execution_payment, <cap>)
+```
 
-	<Tabs syncKey="format">
-	<TabItem label="YAML">
+You choose the cap with <Flag name="builder-max-execution-payment" bin="validator" />. It's `0` by default, so by default only the trustless payment counts.
 
-	```yaml title="proposer-settings.yaml"
-	version: 2
-	default_config:
-	  fee_recipient: '<FEE_RECIPIENT>'
-	  builder:
-	    min_bid: '10000000'
-	    builder_boost_factor: '100'
-	    max_execution_payment: '0'
-	    builders:
-	      - url: '<RELAY_URL_1>'
-	      - url: '<RELAY_URL_2>'
-	        max_execution_payment: '250000000'
-	```
+:::note[When this applies]
+Gloas is live on Sepolia since October 6, 2026 (epoch 353024) and on Hoodi since December 15, 2026 (epoch 143616). On mainnet, it isn't scheduled yet. Before the fork on your network, Prysm keeps using MEV-Boost, as described in [Use MEV-Boost](/validators/mev-boost/). You can add the flags below now: they take effect at the fork.
+:::
 
-	</TabItem>
-	<TabItem label="JSON">
+Pick one of the three setups below.
 
-	```json title="proposer-settings.json"
-	{
-	  "version": 2,
-	  "default_config": {
-	    "fee_recipient": "<FEE_RECIPIENT>",
-	    "builder": {
-	      "min_bid": "10000000",
-	      "builder_boost_factor": "100",
-	      "max_execution_payment": "0",
-	      "builders": [
-	        { "url": "<RELAY_URL_1>" },
-	        { "url": "<RELAY_URL_2>", "max_execution_payment": "250000000" }
-	      ]
-	    }
-	  }
-	}
-	```
+## Trustless payments only: no setup
 
-	</TabItem>
-	</Tabs>
+You don't need a flag, a settings file, or MEV-Boost. Your beacon node uses the trustless bids it receives over P2P, and proposes the best one if it's worth more than your own block.
 
-	Write amounts in Gwei, as quoted strings: `10000000` is 0.01 ETH, and `250000000` is 0.25 ETH.
+This is the safest setup: whenever you use a builder's block, you're paid. The cost is that builders rarely lock up enough funds for large bids, so you may miss rare high-value slots, which make up much of what proposers earn. All you need is a [fee recipient](/validators/fee-recipient/).
 
-	A bid can pay you in two parts: a trustless payment backed by the builder’s stake, and a trusted payment you get only if the builder delivers the block. `max_execution_payment` caps how much of the trusted part counts when Prysm compares bids. In this file:
+## Trusted payments too: list relays
 
-	- **Relay 1** uses the whole-key cap; `0`: only the trustless payment counts.
-	- **Relay 2** sets its own cap: up to 0.25 ETH of trusted payment counts in addition to the trustless payment.
-	- **Bids from the peer-to-peer network** use the whole-key cap, `0`, like relay 1.
+To accept trusted payments, list the relays (or builders) to ask for bids over the Builder API, and set how much trusted payment counts. Trustless bids still arrive over P2P.
 
-	For example, relay 1 offers 0.04 ETH trustless plus 0.06 ETH trusted: it counts as 0.04 ETH. Relay 2 offers 0.03 ETH trustless plus 0.5 ETH trusted: it counts as 0.03 + 0.25 = 0.28 ETH. Both are above `min_bid` (0.01 ETH), so Prysm compares them with your own block, at `builder_boost_factor` `100`, and proposes the one worth the most. If your own block is worth 0.05 ETH, relay 2's bid wins.
+1. **Get the relay URLs**, copied exactly from each relay's own list. They look like `https://0x<RELAY_PUBKEY>@<RELAY_HOST>`.
 
-2. **Load it** in the validator client:
+2. **Add these flags to your validator client:**
 
 	```bash
-	--proposer-settings-file=<PATH_TO_PROPOSER_SETTINGS_FILE>
+	--builder-urls=<RELAY_URL_1>,<RELAY_URL_2>
+	--builder-max-execution-payment=250000000
 	```
 
-	Restart the validator client after each edit. Leave out <Flag name="enable-builder" bin="validator" />: before the fork; the `builders` list already registers your keys with MEV-Boost.
+	Amounts are in Gwei: `250000000` is 0.25 ETH. With these flags, up to 0.25 ETH of a relay's trusted payment counts. A bid of 0.03 ETH trustless plus 0.5 ETH trusted is valued at 0.03 + 0.25 = 0.28 ETH.
 
-</Steps>
+3. **Restart the validator client.** Pass the flags on every start: Prysm doesn't save them.
 
-{/* Verified against prysm v7.3.1 config/proposer/settings.go and config/proposer/loader/loader.go, 2026-11. */}
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `min_bid` | `0` | Smallest bid you accept, in Gwei: the trustless payment plus the trusted payment your cap lets through. Smaller bids lose to your own block. |
-| `builder_boost_factor` | `100` | Percentage applied to bids before comparing them with your own block. At `100` they compete evenly and your block wins a tie. Lower values favor your block; `0` always uses it. |
-| `max_execution_payment` | `0` | How much trusted payment, in Gwei, counts toward a bid. See [How much trusted payment to count](#how-much-trusted-payment-to-count). |
-| `url` | none | Where to send bid requests: a relay, a builder, or a sidecar such as Commit-Boost. Required on every entry. |
-| `auth_data` | the URL's hostname | Tells a sidecar which relay a request is for. See [Route a relay through Commit-Boost](#route-a-relay-through-commit-boost). |
-| `builder_pubkeys` | any | The builder public keys you accept bids from behind this `url`, as `0x` hex. |
-
-`min_bid`, `builder_boost_factor`, and `max_execution_payment` can be set for the whole key, under `builder`, or for one entry, which overrides it. Bids gossiped on the peer-to-peer network don't come from an entry, so they use the whole-key values. A file holds up to 64 entries per key.
-
-**Different settings per key.** Add a `builder` section under the key in `proposer_config`. Each setting you leave out comes from `default_config`. A key's `builders` list replaces the default list rather than adding to it, and `"builders": []` means no listed builder at all for that key.
-
-**Build only your own blocks.** Set `builder_boost_factor` to `0` for the whole key when no builders are listed. Peer-to-peer bids still arrive, but never win.
-
-**Use the same settings for all validators, without a file.** Use <Flag name="builder-urls" bin="validator" />, <Flag name="builder-min-bid" bin="validator" />, <Flag name="builder-boost-factor" bin="validator" /> and <Flag name="builder-max-execution-payment" bin="validator" />. They apply to this run only, and a settings file's `default_config` replaces them whole.
-
-## How much trusted payment to count
-
-Your beacon node values each bid at `value + min(execution_payment, max_execution_payment)`.
-
-- **With `0`, the default,** it counts only the trustless payment, backed by the builder's stake. If the builder doesn't deliver, you're still paid. But builders rarely lock up enough stake to back large bids,  so you may miss rare high-value slots that make up much of what proposers earn.
-- **With a high cap,** you count trusted payments as MEV-Boost does today, and you trust the builder or relay to deliver the block.
-
-There's no single right value. Operators proposing often average out both risks; a solo staker proposing a few times a year feels each one more. If you list a relay both directly and through a sidecar, give both entries the same cap: the relay keeps one per key and slot.
-
-At startup, the validator client warns about every listed builder without a cap:
+If you list relays without <Flag name="builder-max-execution-payment" bin="validator" />, only their trustless payment counts, and the validator client warns at startup:
 
 ```text
 WARN proposer: Builders have no max_execution_payment (default 0): execution payment is ignored, so these builders' bids may lose to the local payload. builders=…
 ```
 
-## Route a relay through Commit-Boost
+### Accept any amount of trusted payment
 
-You can keep a sidecar such as [Commit-Boost](https://commit-boost.github.io/commit-boost-client/get_started/epbs) for what it adds, like bid streaming. Your beacon node sends it bid requests, and `auth_data` tells it which relay each one is for. Leave `auth_data` out of a direct entry: Prysm derives it from the URL's hostname. An entry that points at the sidecar needs it set to the **relay's** hostname, encoded as `0x` hex.
-
-The hostname is the address in lowercase, without `https://`, the key before `@`, the port, or the path: for `https://0xabc…@relay.example.org`, it's `relay.example.org`. Encode it:
-
-<When os="unix">
+To count every trusted payment in full, as MEV-Boost did, set the cap to the largest value it takes:
 
 ```bash
-printf '0x%s\n' "$(printf '%s' '<RELAY_HOSTNAME>' | od -An -tx1 | tr -d ' \n')"
+--builder-max-execution-payment=18446744073709551615
 ```
 
-</When>
-<When os="win">
+A bid is then valued at its whole `value + execution_payment`. You fully trust the relays you list: if one wins and doesn't deliver its block, you get only its trustless payment.
 
-```powershell
-'0x' + -join ([Text.Encoding]::ASCII.GetBytes('<RELAY_HOSTNAME>') | ForEach-Object { $_.ToString('x2') })
+Operators who propose often average out that risk; a solo staker proposing a few times a year feels each loss more.
+
+## Local blocks only
+
+To always propose the block your own execution client builds, add this flag to your validator client, and don't set <Flag name="builder-urls" bin="validator" />:
+
+```bash
+--builder-boost-factor=0
 ```
 
-</When>
+Bids still arrive from the peer-to-peer network, but they never win. One exception: if your execution client fails to build a block, your beacon node uses a builder's bid, if it has one, rather than miss the slot.
 
-For `relay-hoodi.ultrasound.money`, this gives `0x72656c61792d686f6f64692e756c747261736f756e642e6d6f6e6579`. List the relay twice, directly and through the sidecar, so bids still arrive if the sidecar stops:
+## Flags reference
 
-```json
-"builders": [
-  { "url": "<RELAY_URL>" },
-  { "url": "http://127.0.0.1:18550", "auth_data": "<RELAY_HOSTNAME_IN_HEX>" }
-]
+{/* Verified against prysm v7.4.0-34-g2c037217c6: beacon-chain/rpc/prysm/v1alpha1/validator/proposer_bid.go, config/proposer/loader/loader.go, config/proposer/settings.go, 2026-12. */}
+
+These validator client flags apply to all your keys.
+
+| Flag | Default | What it does |
+| --- | --- | --- |
+| <Flag name="builder-urls" bin="validator" /> | none | Comma-separated relays or builders to ask for bids. |
+| <Flag name="builder-max-execution-payment" bin="validator" /> | `0` | How much trusted payment counts toward a bid, in Gwei. |
+| <Flag name="builder-min-bid" bin="validator" /> | `0` | Smallest bid you accept, in Gwei, valued as above. Smaller bids lose to your own block. |
+| <Flag name="builder-boost-factor" bin="validator" /> | `100` | Percentage applied to bids before comparing them with your own block. At `100`, they compete evenly and your block wins a tie. `0` always uses your block. |
+
+Your validators follow the gas limit your network schedules from Gloas on. To use another value, set <Flag name="suggested-gas-limit" bin="validator" />.
+
+## Use a proposer settings file instead
+
+Use a version 2 proposer settings file when you need more than the flags offer: different settings per validator key, a different cap per relay, or `builder_pubkeys`, the builder public keys you accept bids from behind a URL. Its builder fields are named like the flags, without the `builder-` prefix: `builders`, `max_execution_payment`, `min_bid`, `builder_boost_factor`.
+
+The file has two sections:
+
+- `default_config`: the settings for all your keys.
+- `proposer_config`: settings for specific keys, listed by public key (`0x` hex). Each takes the same fields as `default_config`.
+
+<Tabs syncKey="format">
+<TabItem label="YAML">
+
+```yaml title="proposer-settings.yaml"
+version: 2
+default_config:
+  fee_recipient: '<FEE_RECIPIENT>'
+  builder:
+    max_execution_payment: '0'
+    builders:
+      - url: '<RELAY_URL_1>'
+      - url: '<RELAY_URL_2>'
+        max_execution_payment: '250000000'
+proposer_config:
+  '<VALIDATOR_PUBKEY_1>':
+    builder:
+      max_execution_payment: '18446744073709551615'
+  '<VALIDATOR_PUBKEY_2>':
+    builder:
+      builder_boost_factor: '0'
+      builders: []
 ```
 
-With <Flag name="builder-urls" bin="validator" />, append it to the URL instead: `http://127.0.0.1:18550#<RELAY_HOSTNAME_IN_HEX>`.
+</TabItem>
+<TabItem label="JSON">
 
-## Gas limit
+```json title="proposer-settings.json"
+{
+  "version": 2,
+  "default_config": {
+    "fee_recipient": "<FEE_RECIPIENT>",
+    "builder": {
+      "max_execution_payment": "0",
+      "builders": [
+        { "url": "<RELAY_URL_1>" },
+        { "url": "<RELAY_URL_2>", "max_execution_payment": "250000000" }
+      ]
+    }
+  },
+  "proposer_config": {
+    "<VALIDATOR_PUBKEY_1>": {
+      "builder": {
+        "max_execution_payment": "18446744073709551615"
+      }
+    },
+    "<VALIDATOR_PUBKEY_2>": {
+      "builder": {
+        "builder_boost_factor": "0",
+        "builders": []
+      }
+    }
+  }
+}
+```
 
-Each network's config can schedule its gas limit from Gloas on, such as 200M gas on Sepolia and Hoodi, and your validators follow it. To use another value, set `gas_limit` in `default_config` or under a key, or use <Flag name="suggested-gas-limit" bin="validator" />. It's no longer under `builder`. The flag wins over the file: it replaces `gas_limit` in `default_config` and under every key.
+</TabItem>
+</Tabs>
 
-## Beacon node settings
+With this file:
 
-The beacon node needs no builder flag: the validator client sends it the builders with each block request. Two things you can tune:
+- **Most keys** ask both relays for bids. Only relay 2's trusted payment counts, up to 0.25 ETH.
+- **Key 1** asks the same relays, and counts relay 1's trusted payment in full. Relay 2 keeps its own 0.25 ETH cap: a cap set on a relay wins over the key's.
+- **Key 2** builds its own blocks only.
 
-- <Flag name="builder-bid-timeout" /> sets how long it waits for bids, 600 ms by default. Raising it delays your block.
-- A circuit breaker blacklists a builder that wins but never delivers its block, and the endpoints that served it. <Flag name="builder-allowed-failures" />, <Flag name="builder-blacklist-period" /> and the other flags in the builder section of the [beacon-chain reference](/reference/cli/beacon-chain/) tune it.
+A key's settings start from `default_config`: set only what changes. The `builders` list is the exception: a key's list replaces the default list rather than adding to it, and `builders: []` means no listed builders.
+
+Write amounts as quoted strings. Load the file with `--proposer-settings-file=<PATH_TO_PROPOSER_SETTINGS_FILE>`, and restart the validator client after each edit.
+
+- **With the flags too:** the file's `default_config` replaces the values set by the builder flags.
+- **Gas limit:** set `gas_limit` in `default_config` or under a key, not under `builder`.
+
+## Use a middleware
+
+You can still put a middleware such as [mev-boost](https://github.com/flashbots/mev-boost) or [Commit Boost](https://commit-boost.github.io/commit-boost-client/get_started/epbs) between your beacon node and your relays, for what it adds, such as bid streaming or different relay sets for different groups of keys (Commit Boost). List the middleware's address in <Flag name="builder-urls" bin="validator" /> or `builders`, with the `auth_data` its documentation gives.
+
+ePBS support in both is new: follow the corresponding documentation for its setup.
+
+## Beacon node
+
+On the beacon node, you can tune:
+
+- <Flag name="builder-bid-timeout" />: how long to wait for bids, 600 ms by default. Raising it delays your block.
+- A circuit breaker that blacklists a builder that wins but never delivers. See <Flag name="builder-allowed-failures" />, <Flag name="builder-blacklist-period" /> and the builder section of the [beacon-chain reference](/reference/cli/beacon-chain/).
 
 ## Check that it works
 
@@ -185,25 +208,3 @@ INFO rpc/validator: Chose payload bid builder=… slot=… source=builder-api va
 ```
 
 `source` is `builder-api` for a builder you listed, `p2p` for a bid from the peer-to-peer network, or `self-build` for your own block.
-
-## Troubleshooting
-
-**The validator client logs:**
-
-```text
-WARN proposer: Removed 1 invalid or duplicate builder entries from proposer settings reasons=…
-```
-
-An entry has no valid `url`, or appears twice with the same `url` and `auth_data`. `reasons` says which.
-
-**The validator client doesn't start.** Prysm reads the file strictly: an unknown or misspelled field, an invalid `fee_recipient`, or `auth_data` or `builder_pubkeys` that aren't `0x` hex stop it. In v7.2.0, `auth_data` was base64, so a file written for it doesn't work on later releases.
-
-**The validator client logs:**
-
-```text
-WARN proposer: Proposer settings contain deprecated v1 builder fields (enabled, builder-level gas limits); they stop applying at the gloas fork and are replaced with defaults (fee recipients and graffiti carry over). Configure gloas builders via v2 settings or the keymanager API.
-```
-
-Your file still has a `builder.enabled` or `builder.gas_limit` from the MEV-Boost setup. Rewrite it as above before the fork.
-
-**A key ignores your file's builder settings.** A file with a `proposer_config` section replaces the per-key settings saved through the Keymanager API at each restart. Manage per-key builder settings in one place: the file or the [Keymanager API](/validators/keymanager/).
