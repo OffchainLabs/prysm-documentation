@@ -52,6 +52,8 @@ export const NETWORKS: Network[] = [
 			{ name: 'Deneb', epoch: 269568 },
 			{ name: 'Electra', epoch: 364032 },
 			{ name: 'Fulu', epoch: 411392 },
+			// From ethereum/consensus-specs#6010. No Prysm release schedules it yet.
+			{ name: 'Gloas', epoch: 505600 },
 		],
 	},
 	{

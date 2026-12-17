@@ -35,7 +35,7 @@ value + min(execution_payment, <cap>)
 You choose the cap with <Flag name="builder-max-execution-payment" bin="validator" />. It's `0` by default, so by default only the trustless payment counts.
 
 :::note[When this applies]
-Gloas is live on Sepolia since October 6, 2026 (epoch 353024) and on Hoodi since December 15, 2026 (epoch 143616). On mainnet, it isn't scheduled yet. Before the fork on your network, Prysm keeps using MEV-Boost, as described in [Use MEV-Boost](/validators/mev-boost/). You can add the flags below now: they take effect at the fork.
+Gloas is live on Sepolia since October 6, 2026 (epoch 353024) and on Hoodi since December 15, 2026 (epoch 143616). On mainnet, it's scheduled for January 26, 2027, at 14:40:23 UTC (epoch 505600). Before the fork on your network, Prysm keeps using MEV-Boost, as described in [Use MEV-Boost](/validators/mev-boost/). You can add the flags below now: they take effect at the fork.
 :::
 
 Pick one of the three setups below.
@@ -104,7 +104,7 @@ These validator client flags apply to all your keys.
 | <Flag name="builder-min-bid" bin="validator" /> | `0` | Smallest bid you accept, in Gwei, valued as above. Smaller bids lose to your own block. |
 | <Flag name="builder-boost-factor" bin="validator" /> | `100` | Percentage applied to bids before comparing them with your own block. At `100`, they compete evenly and your block wins a tie. `0` always uses your block. |
 
-Your validators follow the gas limit your network schedules from Gloas on. To use another value, set <Flag name="suggested-gas-limit" bin="validator" />.
+Your validators follow the gas limit your network schedules from Gloas on: on mainnet, 200,000,000 from the fork. To use another value, set <Flag name="suggested-gas-limit" bin="validator" />.
 
 ## Use a proposer settings file instead
 
