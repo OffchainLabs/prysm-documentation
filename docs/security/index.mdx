@@ -59,7 +59,7 @@ Every Prysm API listens on `127.0.0.1` by default. Keep it that way.
 | 3500 | Beacon&nbsp;node | Beacon API | No authentication. Anyone can submit to your node and change the fee recipient it uses. |
 | 4000 | Beacon&nbsp;node | gRPC API | No authentication. Anyone can act as a validator client against your node. |
 | 8080 | Beacon&nbsp;node | Metrics | Reveal details about your node, such as its peers and sync status. |
-| 7500 | Validator&nbsp;client | Keymanager API (with <Flag name="rpc" bin="validator" /> or <Flag name="web" bin="validator" />) | With the token, a caller can import and delete keys, change your fee recipient, and sign exits. |
+| 7500 | Validator&nbsp;client | Keymanager API (with <Flag name="rpc" bin="validator" />) | With the token, a caller can import and delete keys, change your fee recipient, and sign exits. |
 | 8081 | Validator&nbsp;client | Metrics | Reveal your validator public keys and balances. |
 | 8551 | Execution&nbsp;client | Engine API | Controls your execution client. Keep it on localhost or a private network. |
 | 8545 | Execution&nbsp;client | JSON-RPC API | Anyone can use your execution client, and load it with requests. |

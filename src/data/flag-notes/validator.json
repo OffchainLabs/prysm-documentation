@@ -255,31 +255,30 @@
 		]
 	},
 	"rpc": {
-		"explain": "Starts the validator's HTTP server (HTTP only; the validator runs no gRPC server) on `--http-host:--http-port`, which serves the Keymanager API and Prysm's validator API, authenticated with the token in `--keymanager-token-file`. Without `--rpc` (or `--web`) there is no validator API at all.",
+		"explain": "Starts the validator's HTTP server (HTTP only; the validator runs no gRPC server) on `--http-host:--http-port`, which serves the Keymanager API, authenticated with the token in `--keymanager-token-file`. Without `--rpc` there is no validator API at all. The hidden `--web` flag is a deprecated alias of `--rpc`.",
 		"related": [
 			"http-host",
 			"http-port",
-			"keymanager-token-file",
-			"web"
+			"keymanager-token-file"
 		],
 		"guide": "/validators/keymanager/"
 	},
 	"rpc-host": {
-		"explain": "No effect: the v7 validator client runs no gRPC server, and this flag is registered but never read. The API started by `--rpc` or `--web` is HTTP only, on `--http-host`.",
+		"explain": "No effect: the v7 validator client runs no gRPC server, and this flag is registered but never read. The API started by `--rpc` is HTTP only, on `--http-host`.",
 		"related": [
 			"http-host",
 			"rpc"
 		]
 	},
 	"rpc-port": {
-		"explain": "No effect: the v7 validator client runs no gRPC server, so nothing listens on this port (default 7000). The API started by `--rpc` or `--web` is HTTP only, on `--http-port` (default 7500).",
+		"explain": "No effect: the v7 validator client runs no gRPC server, so nothing listens on this port (default 7000). The API started by `--rpc` is HTTP only, on `--http-port` (default 7500).",
 		"related": [
 			"http-port",
 			"rpc"
 		]
 	},
 	"http-port": {
-		"explain": "Port of the validator HTTP server (Keymanager API, Prysm validator API and web UI) started by `--rpc` or `--web`.",
+		"explain": "Port of the validator HTTP server (Keymanager API) started by `--rpc`.",
 		"example": "curl -H \"Authorization: Bearer <TOKEN>\" http://127.0.0.1:7500/eth/v1/keystores",
 		"related": [
 			"rpc",
@@ -312,11 +311,10 @@
 		]
 	},
 	"http-cors-domain": {
-		"explain": "Origins a browser may call the validator HTTP API from. The default covers the Prysm web UI on common local ports. Only relevant for browser-based tools; it is not access control for scripts.",
+		"explain": "Origins a browser may call the validator HTTP API from. The default allows only the validator's own address on port 7500. Only relevant for browser-based tools; it is not access control for scripts.",
 		"example": "--http-cors-domain=http://localhost:7500",
 		"related": [
-			"http-host",
-			"web"
+			"http-host"
 		]
 	},
 	"grpc-headers": {
@@ -504,14 +502,6 @@
 			"beacon-rest-api-provider"
 		]
 	},
-	"write-wallet-password-on-web-onboarding": {
-		"explain": "When you create a wallet through the Prysm web UI, also saves the wallet password to a file in the wallet directory so later restarts do not ask for it.",
-		"related": [
-			"web",
-			"wallet-password-file"
-		],
-		"caution": "Anyone who can read the wallet directory then has both the keys and their password."
-	},
 	"holesky": {
 		"explain": "Uses the Holesky testnet config. Deprecated: the Holesky testnet has been shut down. Use `--hoodi` for test setups. Only one network flag can be set.",
 		"related": [
@@ -591,16 +581,6 @@
 		"related": [
 			"beacon-rpc-provider"
 		]
-	},
-	"web": {
-		"explain": "Serves the Prysm web UI from the validator HTTP server (implies the API from `--rpc`). At startup the validator prints an `/initialize?token=...` link to open in a browser. It goes to the console only, not to the log file.",
-		"related": [
-			"rpc",
-			"http-port",
-			"keymanager-token-file"
-		],
-		"guide": "/validators/keymanager/",
-		"caution": "The web UI does not fully support Web3Signer; Prysm warns if you combine them."
 	},
 	"wallet create::wallet-dir": {
 		"explain": "Wallet to operate on. Defaults to `~/.eth2validators/prysm-wallet-v2` on Linux. The command fails if a wallet already exists there.",
@@ -1217,33 +1197,33 @@
 			"datadir"
 		]
 	},
-	"web generate-auth-token::wallet-dir": {
+	"generate-auth-token::wallet-dir": {
 		"explain": "Without `--keymanager-token-file`, the token is written to `auth-token` in this directory.",
 		"related": [
 			"wallet-dir",
 			"keymanager-token-file"
 		]
 	},
-	"web generate-auth-token::http-host": {
-		"explain": "Host used to print the web UI login link. It does not change where the validator listens.",
+	"generate-auth-token::http-host": {
+		"explain": "Accepted for compatibility with `validator web generate-auth-token`. It has no effect.",
 		"related": [
 			"http-host"
 		]
 	},
-	"web generate-auth-token::http-port": {
-		"explain": "Port used to print the web UI login link. It does not change where the validator listens.",
+	"generate-auth-token::http-port": {
+		"explain": "Accepted for compatibility with `validator web generate-auth-token`. It has no effect.",
 		"related": [
 			"http-port"
 		]
 	},
-	"web generate-auth-token::keymanager-token-file": {
+	"generate-auth-token::keymanager-token-file": {
 		"explain": "File to write the new token to. Use the same path the running validator uses: it watches that file and picks up the new token without a restart.",
 		"related": [
 			"keymanager-token-file"
 		],
 		"guide": "/validators/keymanager/"
 	},
-	"web generate-auth-token::accept-terms-of-use": {
+	"generate-auth-token::accept-terms-of-use": {
 		"explain": "Skips the terms-of-use prompt, for scripts. Not needed once `tosaccepted` exists in `--datadir`.",
 		"related": [
 			"accept-terms-of-use"

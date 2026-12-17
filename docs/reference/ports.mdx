@@ -24,7 +24,7 @@ Forward these on your router and allow them through your firewall. Open ports br
 | 4000 | Beacon node | gRPC API for Prysm validator clients | [`--rpc-port`](/reference/cli/beacon-chain/#rpc-port) |
 | 8080 | Beacon node | Prometheus metrics | [`--monitoring-port`](/reference/cli/beacon-chain/#monitoring-port) |
 | 6060 | Beacon node, validator | pprof profiling, when `--pprof` is set | [`--pprofport`](/reference/cli/beacon-chain/#pprofport) |
-| 7500 | Validator | [Keymanager API](/reference/apis/), only when `--rpc` or `--web` is set | [`--http-port`](/reference/cli/validator/#http-port) |
+| 7500 | Validator | [Keymanager API](/reference/apis/), only when `--rpc` is set | [`--http-port`](/reference/cli/validator/#http-port) |
 | 8081 | Validator | Prometheus metrics | [`--monitoring-port`](/reference/cli/validator/#monitoring-port) |
 | 8551 | Execution client | Engine API, authenticated with the JWT secret | Execution client flags; Prysm connects with [`--execution-endpoint`](/reference/cli/beacon-chain/#execution-endpoint) |
 | 8545 | Execution client | JSON-RPC API | Execution client flags |
