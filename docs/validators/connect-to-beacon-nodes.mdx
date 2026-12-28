@@ -121,8 +121,10 @@ The validator client uses one node at a time, and the others wait as backups (**
 It uses the first node. Every slot, it checks that the current node is up and synced. If not, it moves to the next node in the list and stays there; it doesn't switch back when the first node recovers. A switch logs:
 
 ```text
-WARN fallback: Switched to responsive beacon node current=<BEACON_2_IP>:4000 previous=<BEACON_1_IP>:4000 tried=[<BEACON_1_IP>:4000]
+WARN fallback: Switched to responsive beacon node current=<BEACON_2_IP>:4000 previous=<BEACON_1_IP>:4000 tried=<BEACON_1_IP>:4000=unavailable
 ```
+
+`tried` gives the reason for each node it skipped: `unavailable`, `syncing`, or `optimistic` (its execution client isn't synced).
 
 </When>
 <When api="rest">

@@ -29,12 +29,15 @@ function useNow() {
 
 function Card({ n, now }: { n: Network; now: number | null }) {
 	const forks = n.forks.map((f) => ({ ...f, time: epochTime(n, f.epoch) }));
+	const upgrades = [...forks, ...n.softForks.map((f) => ({ ...f, name: `${f.name} (soft fork)`, time: epochTime(n, f.epoch) }))].sort(
+		(a, b) => a.epoch - b.epoch,
+	);
 	let live: { slot: string; epoch: string; fork: string; next?: { name: string; epoch: number; left: number } } | null = null;
 	if (now !== null) {
 		const slot = Math.max(0, Math.floor((now - n.genesisTime) / SECONDS_PER_SLOT));
 		const epoch = Math.floor(slot / SLOTS_PER_EPOCH);
 		const active = [...forks].reverse().find((f) => f.epoch <= epoch);
-		const next = forks.find((f) => f.epoch > epoch);
+		const next = upgrades.find((f) => f.epoch > epoch);
 		live = {
 			slot: fmt.format(slot),
 			epoch: fmt.format(epoch),
@@ -121,7 +124,7 @@ function Card({ n, now }: { n: Network; now: number | null }) {
 						</tr>
 					</thead>
 					<tbody>
-						{forks.map((f) => (
+						{upgrades.map((f) => (
 							<tr key={f.name} className={now !== null && f.time > now ? 'future' : undefined}>
 								<td>{f.name}</td>
 								<td>{f.epoch.toLocaleString('en-US')}</td>

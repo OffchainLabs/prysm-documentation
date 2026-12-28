@@ -26,7 +26,8 @@ function formatDate(ms: number): string {
 	return new Date(ms).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
-function GlamsterdamStatus() {
+/** Current time, ticking once a second. */
+function useNow() {
 	const [now, setNow] = React.useState(() => Date.now());
 	// The countdown is only shown after hydration, so the static HTML from the build doesn't show a stale value.
 	const [mounted, setMounted] = React.useState(false);
@@ -36,6 +37,51 @@ function GlamsterdamStatus() {
 		const id = window.setInterval(() => setNow(Date.now()), 1000);
 		return () => window.clearInterval(id);
 	}, []);
+	return { now, mounted };
+}
+
+// EIP-8560 starts within minutes on every network, so one line with the mainnet time covers them all.
+function SoftForkStatus() {
+	const { now, mounted } = useNow();
+	const mainnet = NETWORKS.find((n) => n.id === 'mainnet')!;
+	const f = mainnet.softForks.find((x) => x.name === 'EIP-8560')!;
+	const t = forkTime(mainnet.genesisTime, f.epoch);
+	return (
+		<div className="upgrade-table">
+			<table>
+				<thead>
+					<tr>
+						<th>Network</th>
+						<th>EIP-8560 (soft fork)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th scope="row">All</th>
+						<td>
+							{t <= now ? (
+								<span className="upgrade-live">Live since {formatDate(t)}</span>
+							) : (
+								<span className="upgrade-scheduled">Scheduled for {formatDate(t)}</span>
+							)}
+							{mounted && t > now && <Countdown ms={t - now} />}
+							<span className="upgrade-version">
+								Needs Prysm <Link to={`${LINKS.releases}/tag/${f.minPrysmVersion}`}>{f.minPrysmVersion}</Link> or later
+							</span>
+							<span className="upgrade-note">
+								<Link to="https://eips.ethereum.org/EIPS/eip-8560">EIP-8560</Link> temporarily disables attester slashings:
+								a block that contains one is invalid.
+							</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	);
+}
+
+function GlamsterdamStatus() {
+	const { now, mounted } = useNow();
 	return (
 		<div className="upgrade-table">
 			<table>
@@ -130,6 +176,7 @@ export default function Landing() {
 					</div>
 				</div>
 				<div className="upgrade-status">
+					<SoftForkStatus />
 					<GlamsterdamStatus />
 					<p className="upgrade-caption">
 						Glamsterdam is the Gloas fork on the consensus layer and Amsterdam on the execution layer. Every fork of every

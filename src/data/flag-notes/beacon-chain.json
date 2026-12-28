@@ -454,7 +454,7 @@
 		"guide": "/setup/storage/"
 	},
 	"enable-backfill": {
-		"explain": "After a checkpoint sync, downloads the blocks older than the checkpoint (and the blobs and data columns still inside their retention window) in the background, so the node can serve them to peers. By default it goes back `MIN_EPOCHS_FOR_BLOCK_REQUESTS` (33024 epochs, about 5 months on mainnet); it does nothing on a node synced from genesis. Deprecated alias: `--enable-experimental-backfill`.",
+		"explain": "After a checkpoint sync, downloads the blocks older than the checkpoint (and the blobs and data columns still inside their retention window) in the background, so the node can serve them to peers. By default, on mainnet, it goes back 33024 epochs (about 5 months) before the Gloas fork, and 14299 epochs (about 2 months) after it; it does nothing on a node synced from genesis. Deprecated alias: `--enable-experimental-backfill`.",
 		"related": [
 			"backfill-oldest-slot",
 			"backfill-batch-size",
@@ -510,7 +510,7 @@
 		"guide": "/operate/backup-and-restore/"
 	},
 	"backfill-oldest-slot": {
-		"explain": "Makes backfill go further back than the spec minimum, down to this slot (for example `1` for the full history). A value newer than `current slot - MIN_EPOCHS_FOR_BLOCK_REQUESTS` is ignored, with the warning `Ignoring user-specified slot > MIN_EPOCHS_FOR_BLOCK_REQUESTS.`",
+		"explain": "Makes backfill go further back than the spec minimum, down to this slot (for example `1` for the full history). A value newer than the default backfill limit (see `--enable-backfill`) is ignored, with the warning `Ignoring user-specified slot > MIN_EPOCHS_FOR_BLOCK_REQUESTS.`",
 		"example": "--backfill-oldest-slot=1",
 		"related": [
 			"enable-backfill"
@@ -885,7 +885,7 @@
 		"guide": "/setup/storage/"
 	},
 	"slasher": {
-		"explain": "Runs a slasher inside the beacon node: it watches attestations and blocks from gossip, detects double votes, surround votes and double proposals, and adds the slashings to the pool so they get included in blocks. It starts detecting only after the node has synced (`Completed chain sync, starting slashing detection`), and needs extra disk, memory and CPU. It is not required to protect your own validators; slashing protection lives in the validator client.",
+		"explain": "Runs a slasher inside the beacon node: it watches attestations and blocks from gossip, detects double votes, surround votes and double proposals, and adds the slashings to the pool so they get included in blocks. From January 7, 2027, slashings for double votes and surround votes are temporarily no longer included in blocks (EIP-8560); slashings for double proposals still are. It starts detecting only after the node has synced (`Completed chain sync, starting slashing detection`), and needs extra disk, memory and CPU. It is not required to protect your own validators; slashing protection lives in the validator client.",
 		"related": [
 			"slasher-datadir",
 			"historical-slasher-node",
@@ -1109,6 +1109,16 @@
 	"enable-experimental-attestation-pool": {
 		"explain": "Replaces Prysm's separate aggregated and unaggregated attestation pools with a single new attestation cache used by gossip handling, fork choice, aggregation, the Beacon API pool endpoints and block packing. Experimental; run it on a testnet first and don't rely on it for production validators."
 	},
+	"enable-data-column-cache-snapshot": {
+		"explain": "Speeds up restarts on nodes that store a lot of blob data, such as a `--supernode`. At startup, the node normally reads every data column file to list what it has. With this flag, it saves that list to `cache.snapshot` in the data column directory when it stops, and loads it at the next start. After a crash or a forced kill there is no snapshot, so the node reads all the files again. Off by default.",
+		"example": "--enable-data-column-cache-snapshot",
+		"related": [
+			"data-column-path",
+			"supernode",
+			"semi-supernode"
+		],
+		"guide": "/setup/storage/"
+	},
 	"enable-fast-confirmation": {
 		"explain": "Runs the fast confirmation rule, which confirms blocks within a few slots when the network is behaving synchronously. The confirmed block becomes the `safe` block hash that Prysm sends to the execution client (instead of the unrealized justified block), and each run emits a `fast_confirmation` event on the Beacon API event stream. Experimental and off by default."
 	},
@@ -1291,8 +1301,8 @@
 		"guide": "/setup/archive-node/"
 	},
 	"builder-bid-timeout": {
-		"explain": "From the Gloas fork on, how long the node waits for execution payload bids from builders when it builds a block. Accepts Go durations (`600ms`, `1s`). Must be greater than 0. Has no effect before Gloas; `--builder-header-timeout` plays that role for MEV-Boost.",
-		"example": "--builder-bid-timeout=600ms",
+		"explain": "From the Gloas fork on, how long the node waits for execution payload bids from builders when it builds a block. Accepts Go durations (`500ms`, `1s`). Must be greater than 0. Has no effect before Gloas; `--builder-header-timeout` plays that role for MEV-Boost.",
+		"example": "--builder-bid-timeout=500ms",
 		"caution": "Raising it delays your block, which risks a missed or orphaned proposal.",
 		"related": [
 			"builder-header-timeout"

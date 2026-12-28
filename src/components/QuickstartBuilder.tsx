@@ -722,11 +722,11 @@ export default function QuickstartBuilder() {
 						<code>--wallet-password-file</code>.
 					</p>
 					<p>
-						Until both the beacon node and the execution client are synced, the validator client logs this warning every
-						slot. That's expected:
+						Until both the beacon node and the execution client are synced, the validator client logs one of these warnings
+						every slot. That's expected:
 					</p>
 					<pre className="qs-tree" aria-label="Validator client warning">
-						{'WARN fallback: No responsive beacon node found tried=[127.0.0.1:4000]'}
+						{'WARN fallback: Beacon node is syncing, waiting for it to sync before performing duties nodes=127.0.0.1:4000=syncing\nWARN fallback: Beacon node is optimistic, waiting for its execution client to sync before performing duties nodes=127.0.0.1:4000=optimistic'}
 					</pre>
 					<p>Check the beacon node's sync status:</p>
 					<Code name="syncing" code={out.syncing} />
@@ -792,7 +792,7 @@ export default function QuickstartBuilder() {
 			<p>In the beacon node's terminal, a synced node logs one line per block, about every 12 seconds:</p>
 			<pre className="qs-tree" aria-label="Synced beacon node log">
 				{
-					'INFO blockchain: Synced new block block=0x5b7dd003... epoch=385801 finalizedEpoch=385799 finalizedRoot=0xcdeff59f... sinceSlotStartTime=1.9s slot=12345650'
+					'INFO blockchain: Synced new block block=0x5b7dd0031c9e... epoch=385801 finalizedEpoch=385799 finalizedRoot=0xcdeff59f7a24... sinceSlotStartTime=1.9s slot=12345650'
 				}
 			</pre>
 			<p>
@@ -809,7 +809,7 @@ export default function QuickstartBuilder() {
 					</p>
 					<pre className="qs-tree" aria-label="Validator attestation log">
 						{
-							'INFO client: Submitted new attestations blockRoot=0x5e3a3cb822d6 committeeIndices=[13] pubkeys=[0xa1b2c3d4e5f6] sinceSlotStartTime=4.01s slot=12345651 sourceEpoch=385800 sourceRoot=0xa02cc7706494 targetEpoch=385801 targetRoot=0x72d7a888b2f0'
+							'INFO client: Submitted new attestations blockRoot=0x5e3a3cb822d6... committeeIndices=[13] pubkeys=[0xa1b2c3d4e5f6] sinceSlotStartTime=4.01s slot=12345651 sourceEpoch=385800 sourceRoot=0xa02cc7706494... targetEpoch=385801 targetRoot=0x72d7a888b2f0...'
 						}
 					</pre>
 					<p>

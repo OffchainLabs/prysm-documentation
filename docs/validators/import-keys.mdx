@@ -128,3 +128,10 @@ If you don't want to type the wallet password at every restart, save it into a f
 :::
 
 If the validator is already running with this wallet, you don't need to restart it: it picks up newly imported keys on its own.
+
+## Troubleshooting
+
+When Prysm can't import a keystore, it skips it, imports the others, and logs `Could not import keystore for <PUBKEY>` with the reason:
+
+- **`incorrect password for key`**: this keystore has another password. Import it separately, with its own password.
+- **`pubkey … in keystore does not match its secret key`**: the file was edited or is corrupted. Restore it from a backup, or generate it again from your mnemonic.

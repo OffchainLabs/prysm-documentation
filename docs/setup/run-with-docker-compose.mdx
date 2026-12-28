@@ -89,7 +89,7 @@ docker compose version
 
 	</When>
 
-	<Flag name="beacon-db-pruning" /> deletes blocks and states older than about 5 months, the oldest data other nodes can still ask for, so the database stops growing. Leave it out if you need the full history.
+	<Flag name="beacon-db-pruning" /> deletes blocks and states older than about 5 months, which other nodes no longer ask for, so the database stops growing. Leave it out if you need the full history.
 
 	<When role="validator" mev="on">
 
@@ -189,10 +189,11 @@ docker compose version
 
 	<When role="validator">
 
-	Until both the beacon node and the execution client are synced, the validator client logs this warning every slot. That's expected:
+	Until both the beacon node and the execution client are synced, the validator client logs one of these warnings every slot. That's expected:
 
 	```text
-	WARN fallback: No responsive beacon node found tried=[beacon:4000]
+	WARN fallback: Beacon node is syncing, waiting for it to sync before performing duties nodes=beacon:4000=syncing
+	WARN fallback: Beacon node is optimistic, waiting for its execution client to sync before performing duties nodes=beacon:4000=optimistic
 	```
 
 	Follow its logs with `docker compose logs -f validator`.

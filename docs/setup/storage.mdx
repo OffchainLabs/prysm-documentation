@@ -79,7 +79,7 @@ For most stakers, a pruned node is the right choice:
 
 </When>
 
-<Flag name="beacon-db-pruning" /> deletes blocks and states older than the window the network expects nodes to serve, about 5 months. It frees space inside the database for reuse, but the file doesn't shrink. To get the space back on an old, large database, resync from scratch with pruning on (see If the disk fills up, below).
+<Flag name="beacon-db-pruning" /> deletes blocks and states older than about 5 months, which other nodes no longer ask for. It frees space inside the database for reuse, but the file doesn't shrink. To get the space back on an old, large database, resync from scratch with pruning on (see If the disk fills up, below).
 
 Two things to know about <Flag name="supernode" /> and <Flag name="semi-supernode" />: at startup the node logs `Operating in supernode mode` (or `semi-supernode mode`), and the amount it stores never goes back down. Removing the flag, or removing validators, doesn't reduce storage; only a resync with an empty database does.
 
