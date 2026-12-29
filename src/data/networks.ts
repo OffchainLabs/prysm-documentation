@@ -27,6 +27,8 @@ export interface Network {
 	canRunValidator: boolean;
 	/** `minPrysmVersion`: first Prysm release that runs this fork correctly (scheduled, with the final spec). Omit while no release does. */
 	forks: { name: string; epoch: number; minPrysmVersion?: string }[];
+	/** Rule changes that activate at an epoch without a new fork version, so they never count as the current fork. */
+	softForks: { name: string; epoch: number; minPrysmVersion?: string }[];
 }
 
 export const NETWORKS: Network[] = [
@@ -52,9 +54,10 @@ export const NETWORKS: Network[] = [
 			{ name: 'Deneb', epoch: 269568 },
 			{ name: 'Electra', epoch: 364032 },
 			{ name: 'Fulu', epoch: 411392 },
-			// From ethereum/consensus-specs#6010. No Prysm release schedules it yet.
-			{ name: 'Gloas', epoch: 505600 },
+			// From ethereum/consensus-specs#6010.
+			{ name: 'Gloas', epoch: 505600, minPrysmVersion: 'v7.5.0' },
 		],
+		softForks: [{ name: 'EIP-8560', epoch: 501248, minPrysmVersion: 'v7.5.0' }],
 	},
 	{
 		id: 'hoodi',
@@ -77,6 +80,7 @@ export const NETWORKS: Network[] = [
 			// From eth-clients/hoodi#35. v7.3.3 scheduled it with the earlier upgrade logic; v7.4.0 applies the updated spec.
 			{ name: 'Gloas', epoch: 143616, minPrysmVersion: 'v7.4.0' },
 		],
+		softForks: [{ name: 'EIP-8560', epoch: 148672, minPrysmVersion: 'v7.5.0' }],
 	},
 	{
 		id: 'sepolia',
@@ -100,6 +104,7 @@ export const NETWORKS: Network[] = [
 			{ name: 'Fulu', epoch: 272640 },
 			{ name: 'Gloas', epoch: 353024, minPrysmVersion: 'v7.2.0' },
 		],
+		softForks: [{ name: 'EIP-8560', epoch: 373880, minPrysmVersion: 'v7.5.0' }],
 	},
 ];
 

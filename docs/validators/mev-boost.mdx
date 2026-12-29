@@ -55,7 +55,7 @@ To add a relay, get its URL from the relay’s documentation for the right netwo
    The beacon node logs:
 
    ```text
-   INFO builder: Builder has been configured endpoint=http://127.0.0.1:18550
+   INFO builder: Builder has been configured builder=http://127.0.0.1:18550
    ```
 
 3. **Register your validators.** Add <Flag name="enable-builder" bin="validator" /> to your validator client command and restart it. The validator client needs a fee recipient, set with <Flag name="suggested-fee-recipient" bin="validator" /> or a [proposer settings file](/validators/fee-recipient/).

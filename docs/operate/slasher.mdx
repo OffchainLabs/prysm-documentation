@@ -13,6 +13,14 @@ A slasher watches the blocks and attestations of every validator on the network 
 
 A slasher protects the **network**, not your own validators. Your validators are protected by the slashing protection built into the validator client.
 
+:::caution[Votes that break the rules aren't slashed from January 7, 2027]
+A proof made of two votes is called an **attester slashing**. A proof made of two blocks is called a **proposer slashing**.
+
+From January 7, 2027, on Mainnet, Hoodi, and Sepolia, a block that contains an attester slashing is invalid. This is a temporary measure, defined in [EIP-8560](https://eips.ethereum.org/EIPS/eip-8560), and it needs Prysm v7.5.0 or later. Your slasher still detects the votes, but the proof no longer reaches the chain. Proposer slashings still work.
+
+Your validator client's slashing protection doesn't change.
+:::
+
 ## Should you run one?
 
 - **The network needs only a few.** One honest slasher that sees an offense is enough.

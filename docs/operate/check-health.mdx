@@ -49,7 +49,7 @@ With [checkpoint sync](/setup/checkpoint-sync/), this phase takes a minute or tw
 While your execution client is still syncing, the beacon node logs lines like this:
 
 ```text
-[2026-11-02 09:14:49.52]  INFO blockchain: Called new payload with optimistic block parentRoot=0x4c1f9a72e05d38b6a9f0c2e71d84b53a6e09f2c7b1d5a8e43f6c0b97d2e15a84 payloadBlockHash=0x8e3b52a1f07c root=0xa7d20e6c93f14b85d2e7a0c61f39b4d8e5a27c0f6b13d9e84c2f5a70b6e1d39c slot=15565572
+[2026-11-02 09:14:49.52]  INFO blockchain: Called new payload with optimistic block parentRoot=0x4c1f9a72e05d... payloadBlockHash=0x8e3b52a1f07c... root=0xa7d20e6c93f1... slot=15565572
 ```
 
 That's expected: the beacon node is *optimistic* until the execution client catches up, and your validator can't perform duties yet.
@@ -59,7 +59,7 @@ That's expected: the beacon node is *optimistic* until the execution client catc
 A synced beacon node logs one line per block, about every 12 seconds:
 
 ```text
-[2026-09-28 10:05:12.08]  INFO blockchain: Synced new block block=0x5b7dd003... epoch=385801 finalizedEpoch=385799 finalizedRoot=0xcdeff59f... sinceSlotStartTime=1.9s slot=12345650
+[2026-09-28 10:05:12.08]  INFO blockchain: Synced new block block=0x5b7dd0031c9e... epoch=385801 finalizedEpoch=385799 finalizedRoot=0xcdeff59f7a24... sinceSlotStartTime=1.9s slot=12345650
 ```
 
 | Field | Healthy value |
@@ -82,7 +82,11 @@ If you see something else instead of `Validator activated`:
 | Log line | Meaning |
 | --- | --- |
 | `Waiting for beacon node to sync to latest chain head` | Connected; the beacon node is still syncing. The validator waits on its own. |
-| `Validator service health check failed, waiting for healthy beacon node...` | The validator can't reach the beacon node. Check <Flag name="beacon-rpc-provider" bin="validator" /> and that the beacon node runs. |
+| `Beacon node is syncing, waiting for it to sync before performing duties` | Connected; the beacon node is still syncing. The validator waits on its own. |
+| `Beacon node is optimistic, waiting for its execution client to sync before performing duties` | Connected; the beacon node is synced, but its execution client isn't yet. The validator waits on its own. |
+| `No reachable beacon node found` | The validator can't reach the beacon node. Check <Flag name="beacon-rpc-provider" bin="validator" /> and that the beacon node runs. |
+| `No ready beacon node found` | None of your beacon nodes is ready, for different reasons. The `nodes` field gives the status of each one. |
+| `Validator service health check failed, waiting for healthy beacon node...` | No beacon node is ready. The `fallback` warning logged with it says why. |
 | `Waiting for deposit to be observed by beacon node` | No deposit seen for this key on this network yet. |
 | `Waiting for activation... Check validator queue status in a block explorer` | The key is in the activation queue. |
 
@@ -91,7 +95,7 @@ If you see something else instead of `Validator activated`:
 Every epoch, each active validator attests once:
 
 ```text
-[2026-09-28 10:05:24.00]  INFO client: Submitted new attestations blockRoot=0x5e3a3cb822d6 committeeIndices=[13] pubkeys=[0xa1b2c3d4e5f6] sinceSlotStartTime=4.01s slot=12345651 sourceEpoch=385800 sourceRoot=0xa02cc7706494 targetEpoch=385801 targetRoot=0x72d7a888b2f0
+[2026-09-28 10:05:24.00]  INFO client: Submitted new attestations blockRoot=0x5e3a3cb822d6... committeeIndices=[13] pubkeys=[0xa1b2c3d4e5f6] sinceSlotStartTime=4.01s slot=12345651 sourceEpoch=385800 sourceRoot=0xa02cc7706494... targetEpoch=385801 targetRoot=0x72d7a888b2f0...
 ```
 
 One epoch later, the validator reports how those votes went:
@@ -110,7 +114,7 @@ One epoch later, the validator reports how those votes went:
 When one of your validators proposes (rarely), you see:
 
 ```text
-[2026-09-28 11:20:00.00]  INFO client: Submitted new block attestationCount=8 blockRoot=0x4c1f0e9a2b3d depositCount=0 fork=fulu graffiti=my-node slot=12346020
+[2026-09-28 11:20:00.00]  INFO client: Submitted new block attestationCount=8 blockRoot=0x4c1f0e9a2b3d... depositCount=0 fork=fulu graffiti=my-node slot=12346020
 ```
 
 Just before each epoch, the validator client logs its duties for that epoch. A line with `proposerPubkey` tells you in advance that a proposal is coming, and `timeUntilDuty` tells you when:

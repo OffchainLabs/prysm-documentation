@@ -135,4 +135,5 @@ Roll back when a new release misbehaves on your setup, and a fix isn't out yet. 
 - **Read the release notes of the release you're leaving.** They say when a downgrade needs special steps. Patch releases (same major and minor number) can usually be swapped either way.
 - **Never roll back past a hard fork your network has already activated.** An older release doesn't know the new rules and can't follow the chain.
 - **If the older beacon node won't start** because of a database change, move its data directory aside and checkpoint sync a fresh one. It only takes minutes.
+- **From v7.5.0 to an older release, with accented letters (such as `é` or `ü`), Korean or Japanese characters in your wallet password:** if you created the wallet, or added or removed keys, while on v7.5.0, the older release may not open the wallet. The validator then stops with `wrong password for wallet entered`, even though your password is right. Go back to v7.5.0: it still opens the wallet.
 - **Never delete the validator's database** to get an older release to start. It holds your slashing protection history.

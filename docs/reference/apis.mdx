@@ -63,6 +63,8 @@ curl.exe -s http://127.0.0.1:3500/eth/v1/beacon/states/head/validators/<VALIDATO
 
 Other useful requests: `GET /eth/v1/node/health` (200 when synced), `GET /eth/v1/node/version`, and `GET /eth/v1/node/peer_count`.
 
+To read blobs, use `GET /eth/v1/beacon/blobs/{block_id}`. The deprecated `GET /eth/v1/beacon/blob_sidecars/{block_id}` returns `400` for blocks from the Gloas fork on.
+
 :::caution
 The Beacon API has no authentication. Some requests are expensive enough to slow the node, and others reveal which validators you run. Don't set <Flag name="http-host" /> to `0.0.0.0` on a machine reachable from the internet.
 :::

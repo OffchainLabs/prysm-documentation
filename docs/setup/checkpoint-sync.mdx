@@ -75,7 +75,7 @@ Without checkpoint sync, a new beacon node replays every block since genesis, wh
 
 	</When>
 
-	<Flag name="beacon-db-pruning" /> deletes blocks and states older than about 5 months, the oldest data other nodes can still ask for, so the database stops growing. Leave it out if you need the full history.
+	<Flag name="beacon-db-pruning" /> deletes blocks and states older than about 5 months, which other nodes no longer ask for, so the database stops growing. Leave it out if you need the full history.
 
 	**Running validators?** Also add:
 
@@ -178,7 +178,7 @@ A checkpoint-synced node has no blocks from before the checkpoint. It validates 
 --enable-backfill
 ```
 
-By default, backfill goes back about 5 months (33,024 epochs): the history every node must be able to serve, and the same window <Flag name="beacon-db-pruning" /> keeps. To go further back, also add <Flag name="backfill-oldest-slot" value="<SLOT>" />, and leave out <Flag name="beacon-db-pruning" />, which would delete those blocks again. A slot more recent than the 5-month limit is ignored with a warning.
+By default, backfill downloads the history every node must be able to serve. On mainnet, that's about 5 months (33,024 epochs) before the Gloas fork, and about 2 months (14,299 epochs) after it. To go further back, also add <Flag name="backfill-oldest-slot" value="<SLOT>" />, and leave out <Flag name="beacon-db-pruning" />, which would delete those blocks again. A slot more recent than that default is ignored with a warning.
 
 The node logs its progress, then:
 
@@ -187,7 +187,7 @@ INFO backfill: Backfill in progress batchesRemaining=… completion=…% lowestB
 INFO backfill: Backfill is complete lowestBackfilledSlot=… targetSlot=…
 ```
 
-{/* Verified against prysm beacon-chain/sync/backfill/service.go and beacon-chain/das/needs.go, 2026-10. */}
+{/* Verified against prysm beacon-chain/sync/backfill/service.go beacon-chain/das/needs.go and MinEpochsForBlockRequestsGloas in config/params/config.go, v7.5.0-rc.2, 2026-12. */}
 
 ## Sync during a long period without finality
 

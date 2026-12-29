@@ -165,6 +165,10 @@
 		overflow-x: auto;
 	}
 
+.prysm-landing .upgrade-table + .upgrade-table {
+		margin-top: 1.5rem;
+	}
+
 .prysm-landing .upgrade-table table {
 		width: 100%;
 		border-collapse: collapse;
@@ -200,6 +204,16 @@
 		margin-top: 0.2rem;
 		font-size: 0.8rem;
 		color: var(--site-color-gray-3);
+	}
+
+.prysm-landing .upgrade-note {
+		display: block;
+		max-width: 21rem;
+		margin-top: 0.5rem;
+		font-size: 0.85rem;
+		line-height: 1.5;
+		white-space: normal;
+		color: var(--site-color-gray-2);
 	}
 
 .prysm-landing .upgrade-live {

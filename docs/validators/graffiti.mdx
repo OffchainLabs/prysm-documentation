@@ -37,6 +37,8 @@ default_config:
 
 You can also change it while the validator runs through the [Keymanager API](/validators/keymanager/).
 
+If a key's `graffiti` is longer than 32 bytes, the validator client refuses to start: `graffiti exceeds max length of 32 bytes`.
+
 ## Use a graffiti file
 
 For lists or rotating text, write a YAML file:

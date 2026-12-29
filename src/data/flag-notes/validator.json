@@ -340,7 +340,7 @@
 		"caution": "Include the scheme (`http://` or `https://`). A remote beacon node must listen on a reachable interface (its `--http-host`)."
 	},
 	"proposer-settings-file": {
-		"explain": "JSON or YAML file with per-validator and default proposer settings: fee recipient, gas limit, graffiti and builder options. Read once at startup and saved to the validator database. Cannot be combined with `--proposer-settings-url`.",
+		"explain": "JSON or YAML file with per-validator and default proposer settings: fee recipient, gas limit, graffiti and builder options. Read once at startup and saved to the validator database. A per-key graffiti longer than 32 bytes stops the validator client at startup. Cannot be combined with `--proposer-settings-url`.",
 		"example": "--proposer-settings-file=/etc/prysm/proposer-settings.yaml",
 		"related": [
 			"proposer-settings-url",
